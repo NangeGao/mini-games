@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+	<title>计算题库</title>
+	<style>
+		h1 {
+			font-size: 70px;
+			text-align: center;
+		}
+		ul#options {
+			display: flex;
+			font-size: 70px;
+			justify-content: space-around;
+		}
+		#options li {
+			list-style: none;
+			width: 160px;
+			height: 120px;
+			text-align: center;
+			line-height: 120px;
+			border: 1px solid #f90;
+			background: #ffffe4;
+			border-radius: 5px;
+		}
+		#options li.choice {
+			border-color: #090;
+			background-color: #e4ffe4;
+		}
+		#answerBox {
+			display: inline-block;
+			width: 120px;
+			height: 80px;
+			line-height: 70px;
+			vertical-align: middle;
+			border-bottom: 5px solid #000;
+			color: red;
+		}
+		.checkbox-wrapper {
+			display: inline-block;
+			width: 120px;
+			height: 80px;
+			position: relative;
+		}
+		#checkbox {
+			position: absolute;
+			font-style: normal;
+			animation: fadeout 1s linear;
+		}
+		@keyframes fadeout {
+			1% {
+				opacity: 1;
+				font-size: 80px;
+			}
+			100% {
+				opacity: 0;
+				font-size: 150px;
+			}
+		}
+		#account {
+			text-align: center;
+			font-size: 30px;
+		}
+		#rightNum, #wrongNum {
+			display: inline-block;
+			padding: 0 5px;
+			color: red;
+			font-weight: 600;
+		}
+	</style>
+</head>
+<body>
+	<h1 id="expression"></h1>
+	<ul id="options"></ul>
+	<div id="account">您已经答对<span id="rightNum"></span>题，答错<span id="wrongNum"></span>题 </div>
+	<script src="http://lib.sinaapp.com/js/jquery/1.7.2/jquery.min.js"></script>
+	<script>
+		const MAX = 50;
+		const right = '✅';
+		const wrong = '❌';
+		const getRandomNum = (max) => {
+			return Math.ceil(Math.random() * max);
+		}
+		if (localStorage.getItem('rightAmount') === null) {
+			localStorage.setItem('rightAmount', 0);
+		}
+		if (localStorage.getItem('wrongAmount') === null) {
+			localStorage.setItem('wrongAmount', 0);
+		}
+
+		$('#rightNum').text(localStorage.getItem('rightAmount'));
+		$('#wrongNum').text(localStorage.getItem('wrongAmount'));
+
+		const a = getRandomNum(MAX)
+		const b = getRandomNum(MAX - 10);
+		const symbol = Math.random() > 0.5 ? '+' : '-';
+		const expression = `${a} ${symbol} ${b}`;
+		document.getElementById('expression').innerHTML = expression + ' = <span id="answerBox"></span>' + '<span class="checkbox-wrapper"></span>';
+
+		const answer = eval(expression);
+		const options = [
+			answer,
+			answer - 10,
+			answer + 10,
+			answer + Math.ceil(Math.random() * 9)
+		];
+		let fragment = '';
+		while(options.length) {
+			const randomIndex = Math.floor(Math.random() * options.length);
+			const option = options.splice(randomIndex, 1);
+			fragment += `<li>${option[0]}</li>`;
+		}
+		document.getElementById('options').innerHTML = fragment;
+
+		// 判断是否正确
+		$('#options').on('click', (e) => {
+			console.log(e.target.tagName);
+			const target = e.target
+			if (e.target.tagName === 'LI') {
+				const choice = parseInt(e.target.innerHTML);
+				$('.choice').removeAttr('class');
+				$(e.target).addClass('choice');
+				$('#answerBox').text(choice);
+
+				const checkResult = choice === answer ? right : wrong;
+				$('.checkbox-wrapper').html(`<i id="checkbox">${checkResult}</i>`);
+
+				if (choice === answer) {
+					const rightNum = parseInt(localStorage.getItem('rightAmount'));
+					localStorage.setItem('rightAmount', rightNum + 1);
+					$('#rightNum').text(localStorage.getItem('rightAmount'));
+				} else {
+					const wrongNum = parseInt(localStorage.getItem('wrongAmount'));
+					localStorage.setItem('wrongAmount', wrongNum + 1);
+					$('#wrongNum').text(localStorage.getItem('wrongAmount'));
+				}
+
+				setTimeout(() => {
+					if (choice === answer) {
+						location.reload();
+					}
+				}, 1000);
+			}
+		});
+	</script>
+</body>
+</html>
